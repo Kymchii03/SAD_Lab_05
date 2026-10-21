@@ -1,286 +1,1222 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scholarship Monitoring System</title>
+
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fa;color:#1c2333}
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fa;color:#1c2333}
 header{background:#1f3a68;color:#fff;padding:10px 20px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-header b{margin-right:16px}nav button{background:none;border:0;color:#cdd8ee;padding:8px 12px;cursor:pointer;border-radius:6px;font-size:14px}
-nav button.on,nav button:hover{background:#2f5296;color:#fff}#logout{margin-left:auto}
-main{max-width:1050px;margin:20px auto;padding:0 16px}.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px #0002}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.stat{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px #0002}
-.stat h2{margin:0;font-size:32px;color:#1f3a68}.stat span{font-size:13px;color:#667}
+header b{margin-right:16px}
+nav button{background:none;border:0;color:#cdd8ee;padding:8px 12px;cursor:pointer;border-radius:6px;font-size:14px}
+nav button.on,nav button:hover{background:#2f5296;color:#fff}
+#logout{margin-left:auto}
+main{max-width:1050px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px #0002}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px #0002}
+.stat h2{margin:0;font-size:32px;color:#1f3a68}
+.stat span{font-size:13px;color:#667}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
-label{font-size:12px;color:#556;display:flex;flex-direction:column;gap:3px}input,select{padding:8px;border:1px solid #c5ccdb;border-radius:6px;font-size:14px}
-button.btn{background:#1f3a68;color:#fff;border:0;padding:9px 14px;border-radius:6px;cursor:pointer}button.sm{padding:4px 8px;font-size:12px;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #e3e7ef}th{background:#eef1f7}
-.tag{padding:2px 8px;border-radius:10px;font-size:12px;background:#e3e7ef}.Compliant,.Verified{background:#d3f3dc}.With\ Deficiency{background:#fbd5d5}.Pending,.For\ Verification{background:#fdeeb9}
-#msg{position:fixed;top:12px;right:12px;padding:10px 16px;border-radius:8px;color:#fff;display:none;z-index:9}
-#login{max-width:340px;margin:80px auto}.hide{display:none!important}.bar{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}small{color:#667}
-</style></head><body>
-<div id="msg"></div>
+label{font-size:12px;color:#556;display:flex;flex-direction:column;gap:3px}
+input,select{padding:8px;border:1px solid #c5ccdb;border-radius:6px;font-size:14px;min-width:0}
+button.btn{background:#1f3a68;color:#fff;border:0;padding:9px 14px;border-radius:6px;cursor:pointer}
+button.btn:hover{background:#2f5296}
+button.sm{padding:4px 8px;font-size:12px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #e3e7ef}
+th{background:#eef1f7}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;background:#e3e7ef}
+.Compliant,.Verified,.Complied{background:#d3f3dc}
+.With-Deficiency,.Returned{background:#fbd5d5}
+.Pending,.For-Verification{background:#fdeeb9}
+#msg{position:fixed;top:12px;right:12px;max-width:90%;padding:10px 16px;border-radius:8px;color:#fff;display:none;z-index:9;overflow-wrap:anywhere}
+#login{max-width:430px;margin:80px auto}
+.hide{display:none!important}
+.bar{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+small{color:#667}
+.table-wrap{overflow-x:auto}
+#loginForm{grid-template-columns:1fr}
+@media(max-width:600px){
+  header{padding:12px}
+  header b{width:100%}
+  #logout{margin-left:0}
+  main{padding:0 10px}
+  .card{padding:12px}
+  table{min-width:600px}
+}
+</style>
+</head>
 
-<div id="login" class="card"><h3>Scholarship Monitoring Login</h3>
-<form id="loginForm" style="grid-template-columns:1fr"><label>Email<input id="email" type="email" required></label>
-<label>Password<input id="password" type="password" required></label><button class="btn">Login</button></form></div>
+<body>
+<div id="msg" role="status" aria-live="polite"></div>
 
+<!-- LOGIN -->
+<div id="login" class="card">
+  <h3>Scholarship Monitoring Login</h3>
+  <p><small>Sign in using your registered account.</small></p>
+
+  <form id="loginForm">
+    <label>Email
+      <input id="email" type="email" autocomplete="username" required>
+    </label>
+
+    <label>Password
+      <input id="password" type="password" autocomplete="current-password" required>
+    </label>
+
+    <button class="btn" id="loginButton" type="submit">Login</button>
+  </form>
+</div>
+
+<!-- ADMIN AND STAFF APPLICATION -->
 <div id="app" class="hide">
-<header><b>🎓 Scholarship Monitoring</b><nav id="nav"></nav><button class="btn sm" id="logout">Logout</button></header>
+<header>
+  <b>🎓 Scholarship Monitoring</b>
+  <nav id="nav"></nav>
+  <button class="btn sm" id="logout" type="button">Logout</button>
+</header>
+
 <main>
-<section id="v-dashboard"><div class="grid" id="stats"></div>
-<div id="adminBox" class="hide"><h3>Admin Overview</h3><div class="grid" id="adminStats"></div>
-<div class="card" style="margin-top:16px"><h4>Recent Verifications</h4><table id="recentTable"></table></div></div></section>
+  <!-- DASHBOARD -->
+  <section id="v-dashboard">
+    <div class="grid" id="stats"></div>
 
-<section id="v-scholars" class="hide">
-<div class="card"><h3 id="sTitle">Register Scholar</h3>
-<form id="scholarForm"><input type="hidden" id="s_id">
-<label>Student ID<input id="s_sid"></label><label>Full Name<input id="s_name" required></label>
-<label>Degree Program<input id="s_deg"></label><label>Year Level<input id="s_yr" type="number" min="1" max="8" value="1"></label>
-<label>Login Email (for scholar portal)<input id="s_email" type="email"></label>
-<label>Password (creates scholar login, new only)<input id="s_pass" type="password" minlength="6" placeholder="min. 6 characters" autocomplete="new-password"></label>
-<label>Scholarship Program<select id="s_prog"></select></label>
-<label>Status<select id="s_status"></select></label><button class="btn">Save</button></form></div>
-<div class="card"><div class="bar"><input id="q" placeholder="Search Student ID or Name" oninput="renderScholars()">
-<select id="fProg" onchange="renderScholars()"></select><select id="fStat" onchange="renderScholars()"></select></div>
-<table id="scholarTable"></table></div></section>
+    <div id="adminBox" class="hide">
+      <h3>Admin Overview</h3>
+      <div class="grid" id="adminStats"></div>
 
-<section id="v-programs" class="hide">
-<div class="card" id="progFormCard"><h3>Scholarship Requirements</h3>
-<form id="progForm"><input type="hidden" id="p_id"><label>Program Name<input id="p_name" required></label>
-<label>Required GWA (max allowed)<input id="p_gwa" type="number" step="0.01" min="1" max="5" required></label>
-<label>Minimum Units<input id="p_units" type="number" min="0" required></label>
-<label>Allow Failing Grade<select id="p_fail"><option value="false">No</option><option value="true">Yes</option></select></label>
-<label>Active<select id="p_active"><option value="true">Yes</option><option value="false">No</option></select></label>
-<button class="btn">Save</button></form>
-<small>Grading scale: 1.00 (highest) – 5.00 (lowest). A GWA is acceptable when GWA ≤ Required GWA.</small></div>
-<div class="card"><table id="progTable"></table></div></section>
+      <div class="card" style="margin-top:16px">
+        <h4>Recent Verifications</h4>
+        <div class="table-wrap">
+          <table id="recentTable"></table>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<section id="v-grades" class="hide">
-<div class="card"><h3>Semester Grade Submission</h3>
-<form id="gradeForm"><label>Scholar<select id="g_sch"></select></label><label>Academic Year<input id="g_ay" placeholder="2025-2026" required></label>
-<label>Semester<select id="g_sem"><option>1st</option><option>2nd</option><option>Summer</option></select></label>
-<label>GWA (1.00–5.00)<input id="g_gwa" type="number" step="0.01"></label><label>Units Enrolled<input id="g_units" type="number"></label>
-<label>Failed Subjects<input id="g_fail" type="number" value="0"></label><label>Incomplete Subjects<input id="g_inc" type="number" value="0"></label>
-<button class="btn">Submit</button></form></div>
-<div class="card"><table id="gradeTable"></table></div></section>
+  <!-- SCHOLARS -->
+  <section id="v-scholars" class="hide">
+    <div class="card">
+      <h3 id="sTitle">Register Scholar</h3>
 
-<section id="v-compliance" class="hide">
-<div class="card"><h3>Requirements for a Scholar to Comply</h3>
-<form id="itemForm"><label>Scholar<select id="c_sch"></select></label>
-<label>Requirement (e.g. Submit Certificate of Registration)<input id="c_req" required></label>
-<label>Due Date<input id="c_due" type="date"></label><button class="btn">Add Requirement</button></form>
-<small>The scholar sees these in their portal until you mark them Complied.</small></div>
-<div class="card"><table id="itemTable"></table></div>
-<div class="card"><h3>Compliance Evaluations (verified only)</h3><table id="compTable"></table></div></section>
-</main></div>
+      <form id="scholarForm">
+        <input type="hidden" id="s_id">
 
-<div id="sApp" class="hide"><header><b>🎓 Scholar Portal</b><button class="btn sm" id="logout2">Logout</button></header><main>
-<div id="sAlert"></div>
-<div class="card" id="sInfo"></div>
-<div class="card" id="sItems"></div>
-<div class="card"><h3>My Submissions</h3><table id="pTable"></table></div></main></div>
+        <label>Student ID
+          <input id="s_sid" required>
+        </label>
+
+        <label>Full Name
+          <input id="s_name" required>
+        </label>
+
+        <label>Degree Program
+          <input id="s_deg">
+        </label>
+
+        <label>Year Level
+          <input id="s_yr" type="number" min="1" max="8" value="1">
+        </label>
+
+        <label>Scholarship Program
+          <select id="s_prog" required></select>
+        </label>
+
+        <label>Status
+          <select id="s_status"></select>
+        </label>
+
+        <button class="btn" type="submit">Save Scholar</button>
+        <button class="btn" type="button" id="cancelScholarEdit">Clear Form</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="bar">
+        <input id="q" placeholder="Search Student ID or Name">
+        <select id="fProg"></select>
+        <select id="fStat"></select>
+      </div>
+
+      <div class="table-wrap">
+        <table id="scholarTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHOLARSHIP PROGRAMS -->
+  <section id="v-programs" class="hide">
+    <div class="card" id="progFormCard">
+      <h3>Scholarship Requirements</h3>
+
+      <form id="progForm">
+        <input type="hidden" id="p_id">
+
+        <label>Program Name
+          <input id="p_name" required>
+        </label>
+
+        <label>Required GWA (maximum allowed)
+          <input id="p_gwa" type="number" step="0.01" min="1" max="5" required>
+        </label>
+
+        <label>Minimum Units
+          <input id="p_units" type="number" min="0" required>
+        </label>
+
+        <label>Allow Failing Grade
+          <select id="p_fail">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </label>
+
+        <label>Active
+          <select id="p_active">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </label>
+
+        <button class="btn" type="submit">Save Program</button>
+        <button class="btn" type="button" id="cancelProgramEdit">Clear Form</button>
+      </form>
+
+      <small>Grading scale: 1.00 (highest) to 5.00 (lowest). GWA must be less than or equal to the required GWA.</small>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table id="progTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRADES -->
+  <section id="v-grades" class="hide">
+    <div class="card">
+      <h3>Semester Grade Submission</h3>
+
+      <form id="gradeForm">
+        <label>Scholar
+          <select id="g_sch" required></select>
+        </label>
+
+        <label>Academic Year
+          <input id="g_ay" placeholder="2025-2026" required>
+        </label>
+
+        <label>Semester
+          <select id="g_sem">
+            <option>1st</option>
+            <option>2nd</option>
+            <option>Summer</option>
+          </select>
+        </label>
+
+        <label>GWA (1.00–5.00)
+          <input id="g_gwa" type="number" step="0.01" min="1" max="5" required>
+        </label>
+
+        <label>Units Enrolled
+          <input id="g_units" type="number" min="0" required>
+        </label>
+
+        <label>Failed Subjects
+          <input id="g_fail" type="number" min="0" value="0" required>
+        </label>
+
+        <label>Incomplete Subjects
+          <input id="g_inc" type="number" min="0" value="0" required>
+        </label>
+
+        <button class="btn" type="submit">Submit Grades</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table id="gradeTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPLIANCE -->
+  <section id="v-compliance" class="hide">
+    <div class="card">
+      <h3>Requirements for Scholars to Comply</h3>
+
+      <form id="itemForm">
+        <label>Scholar
+          <select id="c_sch" required></select>
+        </label>
+
+        <label>Requirement
+          <input id="c_req" placeholder="Submit Certificate of Registration" required>
+        </label>
+
+        <label>Due Date
+          <input id="c_due" type="date">
+        </label>
+
+        <button class="btn" type="submit">Add Requirement</button>
+      </form>
+
+      <small>Compliance requirements need the optional compliance_items table described below.</small>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table id="itemTable"></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Compliance Evaluations (verified only)</h3>
+      <div class="table-wrap">
+        <table id="compTable"></table>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- SCHOLAR PORTAL -->
+<div id="sApp" class="hide">
+<header>
+  <b>🎓 Scholar Portal</b>
+  <button class="btn sm" id="logout2" type="button">Logout</button>
+</header>
+
+<main>
+  <div id="sAlert"></div>
+  <div class="card" id="sInfo"></div>
+  <div class="card" id="sItems"></div>
+
+  <div class="card">
+    <h3>My Submissions</h3>
+    <div class="table-wrap">
+      <table id="pTable"></table>
+    </div>
+  </div>
+</main>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL='https://nmfqbwlsjjcptnsmbdqx.supabase.co', SUPABASE_KEY='sb_publishable_RJdcZez1V0scpH6dbOSuKw_Ap6H8ygX';
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const STATUSES=['Active','Pending Submission','For Verification','Compliant','With Deficiency','Probationary','For Renewal','Renewed','Disqualified'];
-const VIEWS=['dashboard','scholars','programs','grades','compliance'];
-let me=null,programs=[],scholars=[],grades=[],profiles=[],items=[];
-const isAdmin=()=>me&&me.role==='admin';
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const tag=t=>`<span class="tag ${esc(t)}">${esc(t)}</span>`;
-function note(t,ok=true){const m=$('msg');m.textContent=t;m.style.background=ok?'#2a7f4f':'#b3261e';m.style.display='block';setTimeout(()=>m.style.display='none',3500)}
-const isStaff=()=>me&&['admin','staff'].includes(me.role);
+'use strict';
 
-/* Module 1: Authentication */
-$('loginForm').onsubmit=async e=>{e.preventDefault();
- const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});
- if(error)return note(error.message,false);start()};
-$('logout').onclick=async()=>{await sb.auth.signOut();me=null;$('app').classList.add('hide');$('sApp').classList.add('hide');$('login').classList.remove('hide')};
-$('logout2').onclick=$('logout').onclick;
-async function start(){
- const {data:{session}}=await sb.auth.getSession();
- if(!session){$('app').classList.add('hide');$('login').classList.remove('hide');return}
- const {data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
- me=data; if(me&&me.role==='scholar')return startScholar();
- if(!isStaff()){await sb.auth.signOut();me=null;return note('Access denied: staff/admin accounts only.',false)}
- $('login').classList.add('hide');$('app').classList.remove('hide');
- $('nav').innerHTML=VIEWS.map(v=>`<button data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('');
- $('nav').onclick=e=>e.target.dataset.v&&show(e.target.dataset.v);
- fillStatic();show('dashboard');
-}
-function fillStatic(){
- $('s_status').innerHTML=STATUSES.map(s=>`<option>${s}</option>`).join('');
- $('fStat').innerHTML='<option value="">All statuses</option>'+STATUSES.map(s=>`<option>${s}</option>`).join('');
-}
-async function refresh(){
- const [p,s,g,ci]=await Promise.all([sb.from('scholarship_programs').select('*').order('program_name'),
-  sb.from('scholars').select('*').order('full_name'),sb.from('grade_submissions').select('*').order('submitted_at',{ascending:false}),sb.from('compliance_items').select('*').order('created_at',{ascending:false})]);
- if(isAdmin()){const pr=await sb.from('profiles').select('*');profiles=pr.data||[]}
- programs=p.data||[];scholars=s.data||[];grades=g.data||[];items=ci.data||[];
- const opts=programs.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.program_name)}</option>`).join('');
- $('s_prog').innerHTML='<option value="">-- select --</option>'+opts;
- $('fProg').innerHTML='<option value="">All programs</option>'+programs.map(x=>`<option value="${x.id}">${esc(x.program_name)}</option>`).join('');
- $('g_sch').innerHTML='<option value="">-- select --</option>'+scholars.map(x=>`<option value="${x.id}">${esc(x.student_id)} – ${esc(x.full_name)}</option>`).join('');
-}
-async function show(v){
- $('progFormCard').classList.toggle('hide',!isAdmin());
- VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- await refresh();renderAll();
-}
-function renderAll(){renderItems();renderStats();renderScholars();renderPrograms();renderGrades();renderComp()}
-const prog=id=>programs.find(p=>p.id==id), sch=id=>scholars.find(s=>s.id==id);
+/* SUPABASE CONFIGURATION */
+const SUPABASE_URL = 'https://nmfqbwlsjjcptnsmbdqx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_RJdcZez1V0scpH6dbOSuKw_Ap6H8ygX';
 
-/* Dashboard (live counts) */
-function renderStats(){
- const c=[['Total Scholars',scholars.length],['Pending Submissions',grades.filter(g=>g.submission_status==='Pending').length],
- ['Verified Submissions',grades.filter(g=>g.submission_status==='Verified').length],
- ['Compliant Scholars',scholars.filter(s=>s.status==='Compliant').length],
- ['With Deficiency',scholars.filter(s=>s.status==='With Deficiency').length]];
- $('stats').innerHTML=c.map(([l,n])=>`<div class="stat"><h2>${n}</h2><span>${l}</span></div>`).join('');
- $('stats').classList.toggle('hide',isAdmin());
- $('adminBox').classList.toggle('hide',!isAdmin());
- if(isAdmin()){
-  const a=[...c,['Scholarship Programs',programs.length],['Active Programs',programs.filter(p=>p.active).length],
-   ['Staff Accounts',profiles.filter(p=>p.role==='staff').length]];
-  $('adminStats').innerHTML=a.map(([l,n])=>`<div class="stat"><h2>${n}</h2><span>${l}</span></div>`).join('');
-  const rec=grades.filter(g=>g.submission_status==='Verified').sort((x,y)=>new Date(y.verified_at)-new Date(x.verified_at)).slice(0,5);
-  $('recentTable').innerHTML='<tr><th>Scholar</th><th>Result</th><th>Verified By</th><th>Date</th></tr>'+rec.map(g=>`<tr><td>${esc(sch(g.scholar_id)?.full_name)}</td><td>${tag(g.evaluation_result)}</td><td>${esc(profiles.find(p=>p.id===g.verified_by)?.full_name)}</td><td>${new Date(g.verified_at).toLocaleDateString()}</td></tr>`).join('');
- }
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const STATUSES = [
+  'Active',
+  'Pending Submission',
+  'For Verification',
+  'Compliant',
+  'With Deficiency',
+  'Probationary',
+  'For Renewal',
+  'Renewed',
+  'Disqualified'
+];
+
+const VIEWS = ['dashboard', 'scholars', 'programs', 'grades', 'compliance'];
+
+let me = null;
+let programs = [];
+let scholars = [];
+let grades = [];
+let profiles = [];
+let items = [];
+let complianceTableAvailable = true;
+let myS = null;
+
+const $ = id => document.getElementById(id);
+
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+})[ch]);
+
+const tag = value => {
+  const safeClass = String(value ?? '').replace(/[^a-zA-Z0-9_-]/g, '-');
+  return `<span class="tag ${esc(safeClass)}">${esc(value || '—')}</span>`;
+};
+
+function note(message, ok = true) {
+  const el = $('msg');
+  el.textContent = message;
+  el.style.background = ok ? '#2a7f4f' : '#b3261e';
+  el.style.display = 'block';
+
+  clearTimeout(note.timer);
+  note.timer = setTimeout(() => {
+    el.style.display = 'none';
+  }, 5000);
 }
 
-/* Module 2: Scholar Management (Create/Read/Update + search + filter) */
-$('scholarForm').onsubmit=async e=>{e.preventDefault();
- const sid=$('s_sid').value.trim();
- if(!sid)return note('Student ID cannot be blank.',false);
- if(!$('s_prog').value)return note('Select a scholarship program.',false);
- const row={student_id:sid,full_name:$('s_name').value.trim(),degree_program:$('s_deg').value,year_level:+$('s_yr').value,
-  scholarship_id:+$('s_prog').value,status:$('s_status').value,email:$('s_email').value.trim().toLowerCase()||null};
- const id=$('s_id').value,pw=$('s_pass').value;
- if(!id&&pw&&(!row.email||pw.length<6))return note('To create a login, enter the email and a password of at least 6 characters.',false);
- const {error}=id?await sb.from('scholars').update(row).eq('id',id):await sb.from('scholars').insert(row);
- if(error)return note(error.code==='23505'?'Student ID already exists.':error.message,false);
- let extra='',okAcc=true;
- if(!id&&pw){const tmp=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'tmp-signup'}});
-  const {error:e2}=await tmp.auth.signUp({email:row.email,password:pw});
-  if(e2){okAcc=false;extra=' But the login account failed: '+e2.message}else extra=' Login account created.'}
- note('Scholar saved.'+extra,okAcc);e.target.reset();$('s_id').value='';$('sTitle').textContent='Register Scholar';await refresh();renderAll()};
-function editScholar(id){const s=sch(id);$('s_id').value=s.id;$('s_sid').value=s.student_id;$('s_name').value=s.full_name;$('s_deg').value=s.degree_program||'';
- $('s_yr').value=s.year_level;$('s_email').value=s.email||'';$('s_prog').value=s.scholarship_id;$('s_status').value=s.status;$('sTitle').textContent='Edit Scholar';scrollTo(0,0)}
-function renderScholars(){
- const q=$('q').value.toLowerCase(),fp=$('fProg').value,fs=$('fStat').value;
- const rows=scholars.filter(s=>(!q||s.student_id.toLowerCase().includes(q)||s.full_name.toLowerCase().includes(q))&&(!fp||s.scholarship_id==fp)&&(!fs||s.status===fs));
- $('scholarTable').innerHTML='<tr><th>Student ID</th><th>Name</th><th>Degree</th><th>Yr</th><th>Scholarship</th><th>Status</th><th></th></tr>'+
- rows.map(s=>`<tr><td>${esc(s.student_id)}</td><td>${esc(s.full_name)}</td><td>${esc(s.degree_program)}</td><td>${s.year_level}</td><td>${esc(prog(s.scholarship_id)?.program_name)}</td><td>${tag(s.status)}</td><td><button class="sm" onclick="editScholar(${s.id})">Edit</button></td></tr>`).join('');
+const isAdmin = () => me?.role === 'admin';
+const isStaff = () => ['admin', 'staff'].includes(me?.role);
+
+const prog = id => programs.find(p => String(p.id) === String(id));
+const sch = id => scholars.find(s => String(s.id) === String(id));
+
+/* =====================================================
+   MODULE 1: AUTHENTICATION
+   This checks profiles.role instead of assuming a role.
+===================================================== */
+
+$('loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const button = $('loginButton');
+  button.disabled = true;
+  button.textContent = 'Logging in...';
+
+  try {
+    const email = $('email').value.trim().toLowerCase();
+    const password = $('password').value;
+
+    const { error } = await sb.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      note('Login failed: ' + error.message, false);
+      return;
+    }
+
+    await start();
+  } catch (error) {
+    console.error(error);
+    note('Unexpected login error: ' + error.message, false);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Login';
+  }
+});
+
+$('logout').addEventListener('click', logout);
+$('logout2').addEventListener('click', logout);
+
+async function logout() {
+  const { error } = await sb.auth.signOut();
+
+  if (error) {
+    note('Logout error: ' + error.message, false);
+    return;
+  }
+
+  me = null;
+  myS = null;
+
+  $('app').classList.add('hide');
+  $('sApp').classList.add('hide');
+  $('login').classList.remove('hide');
+  $('password').value = '';
+  note('Logged out successfully.');
 }
 
-/* Module 3: Scholarship Requirements (per-program rules, not hard-coded) */
-$('progForm').onsubmit=async e=>{e.preventDefault();
- if(!isAdmin())return note('Only admin can change scholarship requirements.',false);
- const row={program_name:$('p_name').value.trim(),required_gwa:+$('p_gwa').value,min_units:+$('p_units').value,
-  allow_failing_grade:$('p_fail').value==='true',active:$('p_active').value==='true'};
- if(row.required_gwa<1||row.required_gwa>5||row.min_units<0)return note('Invalid GWA (1–5) or units.',false);
- const id=$('p_id').value;
- const {error}=id?await sb.from('scholarship_programs').update(row).eq('id',id):await sb.from('scholarship_programs').insert(row);
- if(error)return note(error.message,false);note('Program saved.');e.target.reset();$('p_id').value='';await refresh();renderAll()};
-function editProg(id){const p=prog(id);$('p_id').value=p.id;$('p_name').value=p.program_name;$('p_gwa').value=p.required_gwa;$('p_units').value=p.min_units;
- $('p_fail').value=String(p.allow_failing_grade);$('p_active').value=String(p.active);scrollTo(0,0)}
-function renderPrograms(){
- $('progTable').innerHTML='<tr><th>Program</th><th>Required GWA (≤)</th><th>Min Units</th><th>Failing Allowed</th><th>Active</th>'+(isAdmin()?'<th></th>':'')+'</tr>'+
- programs.map(p=>`<tr><td>${esc(p.program_name)}</td><td>${p.required_gwa}</td><td>${p.min_units}</td><td>${p.allow_failing_grade?'Yes':'No'}</td><td>${p.active?'Yes':'No'}</td>${isAdmin()?`<td><button class="sm" onclick="editProg(${p.id})">Edit</button></td>`:''}</tr>`).join('');
+async function start() {
+  const { data: sessionData, error: sessionError } =
+    await sb.auth.getSession();
+
+  if (sessionError) {
+    note('Unable to check session: ' + sessionError.message, false);
+    return;
+  }
+
+  const session = sessionData.session;
+
+  if (!session) {
+    me = null;
+    $('app').classList.add('hide');
+    $('sApp').classList.add('hide');
+    $('login').classList.remove('hide');
+    return;
+  }
+
+  const user = session.user;
+
+  /*
+    IMPORTANT:
+    The profile ID must match auth.users.id.
+    The account's role comes from public.profiles.
+  */
+  const { data: profile, error: profileError } = await sb
+    .from('profiles')
+    .select('id, full_name, role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    console.error('Profile query error:', profileError);
+    note('Could not load profile: ' + profileError.message, false);
+    return;
+  }
+
+  if (!profile) {
+    note(
+      'Your Supabase account has no matching profile. Check public.profiles.',
+      false
+    );
+    return;
+  }
+
+  me = profile;
+
+  $('login').classList.add('hide');
+
+  if (me.role === 'scholar') {
+    $('app').classList.add('hide');
+    $('sApp').classList.remove('hide');
+    await loadPortal();
+    return;
+  }
+
+  if (me.role !== 'admin' && me.role !== 'staff') {
+    me = null;
+    await sb.auth.signOut();
+    $('app').classList.add('hide');
+    $('sApp').classList.add('hide');
+    $('login').classList.remove('hide');
+
+    note(
+      'Access denied. Your profile role must be admin, staff, or scholar.',
+      false
+    );
+    return;
+  }
+
+  $('sApp').classList.add('hide');
+  $('app').classList.remove('hide');
+
+  $('nav').innerHTML = VIEWS.map(view =>
+    `<button type="button" data-v="${view}">${view[0].toUpperCase() + view.slice(1)}</button>`
+  ).join('');
+
+  $('nav').onclick = event => {
+    const view = event.target.dataset.v;
+    if (view) show(view);
+  };
+
+  fillStatic();
+  await show('dashboard');
+
+  note('Welcome, ' + (me.full_name || me.role) + ' (' + me.role + ').');
 }
 
-/* Module 4: Grade Submission and Verification */
-$('gradeForm').onsubmit=async e=>{e.preventDefault();
- const v={scholar_id:+$('g_sch').value,academic_year:$('g_ay').value.trim(),semester:$('g_sem').value,gwa:parseFloat($('g_gwa').value),
-  units_enrolled:parseInt($('g_units').value),failed_subjects:parseInt($('g_fail').value),incomplete_subjects:parseInt($('g_inc').value)};
- if(!v.scholar_id)return note('Select a scholar.',false);
- if(!v.academic_year)return note('Academic year is required.',false);
- if(isNaN(v.gwa)||v.gwa<1||v.gwa>5)return note('GWA must be between 1.00 and 5.00.',false);
- if(isNaN(v.units_enrolled)||v.units_enrolled<0)return note('Units cannot be negative.',false);
- if(isNaN(v.failed_subjects)||v.failed_subjects<0||isNaN(v.incomplete_subjects)||v.incomplete_subjects<0)return note('Failed/incomplete counts cannot be negative.',false);
- v.submission_status='Pending';
- const {error}=await sb.from('grade_submissions').insert(v);
- if(error)return note(error.code==='23505'?'Submission already exists for this scholar/year/semester.':error.message,false);
- await sb.from('scholars').update({status:'For Verification'}).eq('id',v.scholar_id);
- note('Submission saved as Pending.');e.target.reset();await refresh();renderAll()};
+/* Re-check the session after returning to the page. */
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_OUT') {
+    me = null;
+    $('app').classList.add('hide');
+    $('sApp').classList.add('hide');
+    $('login').classList.remove('hide');
+  }
+});
 
-/* Module 5: Compliance logic (runs only on verification) */
-function evaluate(g,p){
- const issues=[];
- if(g.gwa>p.required_gwa)issues.push(`GWA ${g.gwa} is worse than required ${p.required_gwa}`);
- if(g.units_enrolled<p.min_units)issues.push(`Units ${g.units_enrolled} below minimum ${p.min_units}`);
- if(!p.allow_failing_grade&&(g.failed_subjects>0||g.incomplete_subjects>0))issues.push('Failed/incomplete subjects not allowed');
- return {result:issues.length?'With Deficiency':'Compliant',notes:issues.join('; ')};
-}
-async function verify(id){
- if(!isStaff())return note('Only authorized staff may verify.',false);
- const g=grades.find(x=>x.id===id);
- if(g.submission_status!=='Pending')return note('Already verified/processed.',false);
- const p=prog(sch(g.scholar_id).scholarship_id),ev=evaluate(g,p);
- const {error}=await sb.from('grade_submissions').update({submission_status:'Verified',verified_by:me.id,verified_at:new Date().toISOString(),
-  evaluation_result:ev.result,deficiency_notes:ev.notes||null}).eq('id',id).eq('submission_status','Pending');
- if(error)return note(error.message,false);
- await sb.from('scholars').update({status:ev.result}).eq('id',g.scholar_id);
- note('Verified → '+ev.result);await refresh();renderAll()}
-function renderGrades(){
- $('gradeTable').innerHTML='<tr><th>Scholar</th><th>AY</th><th>Sem</th><th>GWA</th><th>Units</th><th>Failed</th><th>Inc</th><th>Status</th><th></th></tr>'+
- grades.map(g=>`<tr><td>${esc(sch(g.scholar_id)?.full_name)}</td><td>${esc(g.academic_year)}</td><td>${g.semester}</td><td>${g.gwa}</td><td>${g.units_enrolled}</td><td>${g.failed_subjects}</td><td>${g.incomplete_subjects}</td><td>${tag(g.submission_status)}</td>
- <td>${g.submission_status==='Pending'?`<button class="sm" onclick="verify(${g.id})">Verify</button>`:''}</td></tr>`).join('');
-}
-function renderComp(){
- $('compTable').innerHTML='<tr><th>Scholar</th><th>Scholarship</th><th>AY / Sem</th><th>Result</th><th>Reason</th><th>Verified</th></tr>'+
- grades.filter(g=>g.submission_status==='Verified').map(g=>{const s=sch(g.scholar_id);return `<tr><td>${esc(s?.full_name)}</td><td>${esc(prog(s?.scholarship_id)?.program_name)}</td><td>${esc(g.academic_year)} / ${g.semester}</td><td>${tag(g.evaluation_result)}</td><td>${esc(g.deficiency_notes||'All requirements met')}</td><td>${new Date(g.verified_at).toLocaleDateString()}</td></tr>`}).join('');
-}
-/* Staff: custom compliance requirements */
-$('itemForm').onsubmit=async e=>{e.preventDefault();
- const v={scholar_id:+$('c_sch').value,requirement:$('c_req').value.trim(),due_date:$('c_due').value||null,created_by:me.id};
- if(!v.scholar_id)return note('Select a scholar.',false);
- if(!v.requirement)return note('Enter the requirement.',false);
- const {error}=await sb.from('compliance_items').insert(v);
- if(error)return note(error.message,false);
- note('Requirement added.');$('c_req').value='';$('c_due').value='';await refresh();renderAll()};
-async function toggleItem(id){const it=items.find(x=>x.id===id),done=it.status==='Pending';
- const {error}=await sb.from('compliance_items').update({status:done?'Complied':'Pending',complied_at:done?new Date().toISOString():null}).eq('id',id);
- if(error)return note(error.message,false);await refresh();renderAll()}
-async function delItem(id){if(!confirm('Delete this requirement?'))return;
- const {error}=await sb.from('compliance_items').delete().eq('id',id);if(error)return note(error.message,false);await refresh();renderAll()}
-function renderItems(){
- const cur=$('c_sch').value;$('c_sch').innerHTML=$('g_sch').innerHTML;$('c_sch').value=cur;
- const today=new Date().toISOString().slice(0,10);
- $('itemTable').innerHTML='<tr><th>Scholar</th><th>Requirement</th><th>Due</th><th>Status</th><th></th></tr>'+
- [...items].sort((a,b)=>(a.status==='Complied')-(b.status==='Complied')).map(x=>`<tr><td>${esc(sch(x.scholar_id)?.full_name)}</td><td>${esc(x.requirement)}</td>
- <td>${x.due_date?esc(x.due_date):'—'}${x.status==='Pending'&&x.due_date&&x.due_date<today?' <b style="color:#b3261e">(overdue)</b>':''}</td><td>${tag(x.status==='Complied'?'Compliant':'Pending').replace(/>(Compliant|Pending)</,'>'+x.status+'<')}</td>
- <td><button class="sm" onclick="toggleItem(${x.id})">${x.status==='Pending'?'Mark Complied':'Reopen'}</button> <button class="sm" onclick="delItem(${x.id})">Delete</button></td></tr>`).join('');
+/* =====================================================
+   STATIC FORM OPTIONS
+===================================================== */
+
+function fillStatic() {
+  $('s_status').innerHTML = STATUSES.map(status =>
+    `<option value="${esc(status)}">${esc(status)}</option>`
+  ).join('');
+
+  $('fStat').innerHTML =
+    '<option value="">All statuses</option>' +
+    STATUSES.map(status =>
+      `<option value="${esc(status)}">${esc(status)}</option>`
+    ).join('');
 }
 
-/* Scholar portal */
-let myS=null;
-async function startScholar(){$('login').classList.add('hide');$('sApp').classList.remove('hide');await loadPortal()}
-async function loadPortal(){
- const {data:s}=await sb.from('scholars').select('*').maybeSingle();myS=s;
- if(!s){$('sInfo').innerHTML='<b>No scholar record is linked to your email.</b> Please contact the Scholarship Office.';$('pTable').innerHTML='';return}
- const {data:p}=await sb.from('scholarship_programs').select('*').eq('id',s.scholarship_id).single();
- const {data:g}=await sb.from('grade_submissions').select('*').order('submitted_at',{ascending:false});
- const {data:ci}=await sb.from('compliance_items').select('*').order('created_at',{ascending:false});
- const list=g||[],ver=list.filter(x=>x.submission_status==='Verified'),pend=list.filter(x=>x.submission_status==='Pending');
- const box=(c,t)=>`<div class="card" style="border-left:6px solid ${c}">${t}</div>`;let al='';
- if(!list.length)al=box('#e0a800','<b>Reminder:</b> No grades have been submitted for you yet. Please give your grades to the Scholarship Office.');
- else{
-  if(pend.length)al+=box('#e0a800',`<b>Pending:</b> ${pend.length} submission(s) awaiting verification by the Scholarship Office.`);
-  if(ver[0]){const v=ver[0];al+=v.evaluation_result==='With Deficiency'
-   ?box('#b3261e',`<b>With Deficiency</b> (${esc(v.academic_year)} / ${v.semester}): ${esc(v.deficiency_notes||'A scholarship requirement was not met.')}. Please contact the Scholarship Office.`)
-   :box('#2a7f4f',`<b>Compliant</b> (${esc(v.academic_year)} / ${v.semester}): you met all requirements of your scholarship.`)}
- }
- const its=ci||[],open=its.filter(x=>x.status==='Pending'),today=new Date().toISOString().slice(0,10);
- if(open.length)al+=box('#b3261e',`<b>To comply:</b> you still have ${open.length} requirement(s) to submit or complete. See the list below.`);
- $('sItems').innerHTML='<h3>My Compliance Requirements</h3>'+(its.length?'<table><tr><th>Requirement</th><th>Due</th><th>Status</th></tr>'+
-  its.map(x=>`<tr><td>${esc(x.requirement)}</td><td>${x.due_date?esc(x.due_date):'—'}${x.status==='Pending'&&x.due_date&&x.due_date<today?' <b style="color:#b3261e">(overdue)</b>':''}</td><td>${x.status==='Complied'?'✅ Complied':'❗ Missing'}</td></tr>`).join('')+'</table>':'<small>No additional requirements from the Scholarship Office.</small>');
- $('sAlert').innerHTML=al;
- $('sInfo').innerHTML=`<h3>${esc(s.full_name)} <small>(${esc(s.student_id)})</small></h3><p>${esc(s.degree_program)} · Year ${s.year_level}</p>
- <p>Status: ${tag(s.status)}</p><p><b>${esc(p?.program_name)}</b> requirements: GWA ≤ ${p?.required_gwa}, at least ${p?.min_units} units, failing grades ${p?.allow_failing_grade?'allowed':'not allowed'}.</p>`;
- $('pTable').innerHTML='<tr><th>AY / Sem</th><th>GWA</th><th>Units</th><th>Failed</th><th>Inc</th><th>Status</th><th>Result</th><th>Notes</th></tr>'+
- (g||[]).map(x=>`<tr><td>${esc(x.academic_year)} / ${x.semester}</td><td>${x.gwa}</td><td>${x.units_enrolled}</td><td>${x.failed_subjects}</td><td>${x.incomplete_subjects}</td><td>${tag(x.submission_status)}</td><td>${x.evaluation_result?tag(x.evaluation_result):'—'}</td><td>${esc(x.deficiency_notes||'')}</td></tr>`).join('');
+$('q').addEventListener('input', renderScholars);
+$('fProg').addEventListener('change', renderScholars);
+$('fStat').addEventListener('change', renderScholars);
+
+/* =====================================================
+   DATA REFRESH
+===================================================== */
+
+async function refresh() {
+  const results = await Promise.all([
+    sb.from('scholarship_programs').select('*').order('program_name'),
+    sb.from('scholars').select('*').order('full_name'),
+    sb.from('grade_submissions').select('*').order('submitted_at', { ascending: false })
+  ]);
+
+  const p = results[0];
+  const s = results[1];
+  const g = results[2];
+
+  if (p.error) {
+    console.error('Programs query:', p.error);
+    note('Could not load scholarship programs: ' + p.error.message, false);
+  }
+
+  if (s.error) {
+    console.error('Scholars query:', s.error);
+    note('Could not load scholars: ' + s.error.message, false);
+  }
+
+  if (g.error) {
+    console.error('Grades query:', g.error);
+    note('Could not load grade submissions: ' + g.error.message, false);
+  }
+
+  programs = p.data || [];
+  scholars = s.data || [];
+  grades = g.data || [];
+
+  /*
+    compliance_items is not included in the schema originally supplied.
+    If that table has not been created, the rest of the dashboard still loads.
+  */
+  const ci = await sb
+    .from('compliance_items')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (ci.error) {
+    items = [];
+    complianceTableAvailable = false;
+    console.warn('Optional compliance_items table:', ci.error.message);
+  } else {
+    items = ci.data || [];
+    complianceTableAvailable = true;
+  }
+
+  if (isAdmin()) {
+    const result = await sb
+      .from('profiles')
+      .select('id, full_name, role');
+
+    if (result.error) {
+      console.error('Profiles query:', result.error);
+      profiles = [];
+    } else {
+      profiles = result.data || [];
+    }
+  } else {
+    profiles = [];
+  }
+
+  const activeOptions = programs
+    .filter(program => program.active)
+    .map(program =>
+      `<option value="${program.id}">${esc(program.program_name)}</option>`
+    ).join('');
+
+  $('s_prog').innerHTML =
+    '<option value="">-- select program --</option>' + activeOptions;
+
+  $('fProg').innerHTML =
+    '<option value="">All programs</option>' +
+    programs.map(program =>
+      `<option value="${program.id}">${esc(program.program_name)}</option>`
+    ).join('');
+
+  const scholarOptions = scholars.map(scholar =>
+    `<option value="${scholar.id}">${esc(scholar.student_id)} — ${esc(scholar.full_name)}</option>`
+  ).join('');
+
+  $('g_sch').innerHTML =
+    '<option value="">-- select scholar --</option>' + scholarOptions;
+
+  $('c_sch').innerHTML =
+    '<option value="">-- select scholar --</option>' + scholarOptions;
 }
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+async function show(view) {
+  if (!VIEWS.includes(view)) return;
+
+  if (view === 'programs' && !isStaff()) {
+    return note('You are not authorized to access programs.', false);
+  }
+
+  VIEWS.forEach(name => {
+    $('v-' + name).classList.toggle('hide', name !== view);
+  });
+
+  document.querySelectorAll('#nav button').forEach(button => {
+    button.classList.toggle('on', button.dataset.v === view);
+  });
+
+  $('progFormCard').classList.toggle('hide', !isAdmin());
+
+  await refresh();
+  renderAll();
+}
+
+function renderAll() {
+  renderItems();
+  renderStats();
+  renderScholars();
+  renderPrograms();
+  renderGrades();
+  renderComp();
+}
+
+/* =====================================================
+   MODULE 2: DASHBOARD
+===================================================== */
+
+function renderStats() {
+  const counts = [
+    ['Total Scholars', scholars.length],
+    ['Pending Submissions', grades.filter(g => g.submission_status === 'Pending').length],
+    ['Verified Submissions', grades.filter(g => g.submission_status === 'Verified').length],
+    ['Compliant Scholars', scholars.filter(s => s.status === 'Compliant').length],
+    ['With Deficiency', scholars.filter(s => s.status === 'With Deficiency').length]
+  ];
+
+  $('stats').innerHTML = counts.map(([label, count]) =>
+    `<div class="stat"><h2>${count}</h2><span>${esc(label)}</span></div>`
+  ).join('');
+
+  $('stats').classList.toggle('hide', isAdmin());
+  $('adminBox').classList.toggle('hide', !isAdmin());
+
+  if (!isAdmin()) return;
+
+  const adminCounts = [
+    ...counts,
+    ['Scholarship Programs', programs.length],
+    ['Active Programs', programs.filter(p => p.active).length],
+    ['Staff Accounts', profiles.filter(p => p.role === 'staff').length]
+  ];
+
+  $('adminStats').innerHTML = adminCounts.map(([label, count]) =>
+    `<div class="stat"><h2>${count}</h2><span>${esc(label)}</span></div>`
+  ).join('');
+
+  const recent = grades
+    .filter(g => g.submission_status === 'Verified')
+    .sort((a, b) => new Date(b.verified_at || 0) - new Date(a.verified_at || 0))
+    .slice(0, 5);
+
+  $('recentTable').innerHTML =
+    '<tr><th>Scholar</th><th>Result</th><th>Verified By</th><th>Date</th></tr>' +
+    recent.map(g => {
+      const scholar = sch(g.scholar_id);
+      const verifier = profiles.find(p => p.id === g.verified_by);
+
+      return `<tr>
+        <td>${esc(scholar?.full_name || 'Unknown')}</td>
+        <td>${tag(g.evaluation_result)}</td>
+        <td>${esc(verifier?.full_name || '—')}</td>
+        <td>${g.verified_at ? new Date(g.verified_at).toLocaleDateString() : '—'}</td>
+      </tr>`;
+    }).join('');
+}
+
+/* =====================================================
+   MODULE 3: SCHOLAR MANAGEMENT
+===================================================== */
+
+$('scholarForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  if (!isStaff()) {
+    return note('Only staff or admin can manage scholars.', false);
+  }
+
+  const studentId = $('s_sid').value.trim();
+  const fullName = $('s_name').value.trim();
+  const scholarshipId = $('s_prog').value;
+
+  if (!studentId || !fullName) {
+    return note('Student ID and full name are required.', false);
+  }
+
+  if (!scholarshipId) {
+    return note('Select a scholarship program.', false);
+  }
+
+  const row = {
+    student_id: studentId,
+    full_name: fullName,
+    degree_program: $('s_deg').value.trim() || null,
+    year_level: Number($('s_yr').value),
+    scholarship_id: Number(scholarshipId),
+    status: $('s_status').value
+  };
+
+  const id = $('s_id').value;
+
+  const result = id
+    ? await sb.from('scholars').update(row).eq('id', id)
+    : await sb.from('scholars').insert(row);
+
+  if (result.error) {
+    return note(
+      result.error.code === '23505'
+        ? 'Student ID already exists.'
+        : result.error.message,
+      false
+    );
+  }
+
+  note(id ? 'Scholar updated.' : 'Scholar registered.');
+  resetScholarForm();
+  await refresh();
+  renderAll();
+});
+
+function resetScholarForm() {
+  $('scholarForm').reset();
+  $('s_id').value = '';
+  $('s_yr').value = 1;
+  $('sTitle').textContent = 'Register Scholar';
+}
+
+$('cancelScholarEdit').addEventListener('click', resetScholarForm);
+
+function editScholar(id) {
+  if (!isStaff()) return note('Not authorized.', false);
+
+  const scholar = sch(id);
+  if (!scholar) return;
+
+  $('s_id').value = scholar.id;
+  $('s_sid').value = scholar.student_id;
+  $('s_name').value = scholar.full_name;
+  $('s_deg').value = scholar.degree_program || '';
+  $('s_yr').value = scholar.year_level || 1;
+  $('s_prog').value = scholar.scholarship_id;
+  $('s_status').value = scholar.status;
+  $('sTitle').textContent = 'Edit Scholar';
+
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderScholars() {
+  const search = $('q').value.toLowerCase();
+  const filterProgram = $('fProg').value;
+  const filterStatus = $('fStat').value;
+
+  const rows = scholars.filter(scholar => {
+    const matchesSearch =
+      !search ||
+      String(scholar.student_id).toLowerCase().includes(search) ||
+      String(scholar.full_name).toLowerCase().includes(search);
+
+    return matchesSearch &&
+      (!filterProgram || String(scholar.scholarship_id) === filterProgram) &&
+      (!filterStatus || scholar.status === filterStatus);
+  });
+
+  $('scholarTable').innerHTML =
+    '<tr><th>Student ID</th><th>Name</th><th>Degree</th><th>Year</th><th>Scholarship</th><th>Status</th><th>Action</th></tr>' +
+    rows.map(scholar => `<tr>
+      <td>${esc(scholar.student_id)}</td>
+      <td>${esc(scholar.full_name)}</td>
+      <td>${esc(scholar.degree_program || '—')}</td>
+      <td>${esc(scholar.year_level)}</td>
+      <td>${esc(prog(scholar.scholarship_id)?.program_name || '—')}</td>
+      <td>${tag(scholar.status)}</td>
+      <td><button class="sm" onclick="editScholar(${scholar.id})">Edit</button></td>
+    </tr>`).join('');
+}
+
+/* =====================================================
+   MODULE 4: SCHOLARSHIP PROGRAMS
+===================================================== */
+
+$('progForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  if (!isAdmin()) {
+    return note('Only admin can change scholarship requirements.', false);
+  }
+
+  const row = {
+    program_name: $('p_name').value.trim(),
+    required_gwa: Number($('p_gwa').value),
+    min_units: Number($('p_units').value),
+    allow_failing_grade: $('p_fail').value === 'true',
+    active: $('p_active').value === 'true'
+  };
+
+  if (!row.program_name) return note('Program name is required.', false);
+  if (row.required_gwa < 1 || row.required_gwa > 5) {
+    return note('GWA must be between 1 and 5.', false);
+  }
+  if (row.min_units < 0 || !Number.isInteger(row.min_units)) {
+    return note('Minimum units must be a non-negative whole number.', false);
+  }
+
+  const id = $('p_id').value;
+
+  const result = id
+    ? await sb.from('scholarship_programs').update(row).eq('id', id)
+    : await sb.from('scholarship_programs').insert(row);
+
+  if (result.error) return note(result.error.message, false);
+
+  note(id ? 'Scholarship program updated.' : 'Scholarship program created.');
+  resetProgramForm();
+  await refresh();
+  renderAll();
+});
+
+function resetProgramForm() {
+  $('progForm').reset();
+  $('p_id').value = '';
+  $('p_active').value = 'true';
+  $('p_fail').value = 'false';
+}
+
+$('cancelProgramEdit').addEventListener('click', resetProgramForm);
+
+function editProg(id) {
+  if (!isAdmin()) return note('Only admin can edit programs.', false);
+
+  const program = prog(id);
+  if (!program) return;
+
+  $('p_id').value = program.id;
+  $('p_name').value = program.program_name;
+  $('p_gwa').value = program.required_gwa;
+  $('p_units').value = program.min_units;
+  $('p_fail').value = String(program.allow_failing_grade);
+  $('p_active').value = String(program.active);
+
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderPrograms() {
+  $('progTable').innerHTML =
+    '<tr><th>Program</th><th>Required GWA</th><th>Minimum Units</th><th>Failing Allowed</th><th>Active</th>' +
+    (isAdmin() ? '<th>Action</th>' : '') + '</tr>' +
+    programs.map(program => `<tr>
+      <td>${esc(program.program_name)}</td>
+      <td>${esc(program.required_gwa)}</td>
+      <td>${esc(program.min_units)}</td>
+      <td>${program.allow_failing_grade ? 'Yes' : 'No'}</td>
+      <td>${program.active ? 'Yes' : 'No'}</td>
+      ${isAdmin() ? `<td><button class="sm" onclick="editProg(${program.id})">Edit</button></td>` : ''}
+    </tr>`).join('');
+}
+
+/* =====================================================
+   MODULE 5: GRADE SUBMISSION AND VERIFICATION
+===================================================== */
+
+$('gradeForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  if (!isStaff()) return note('Only staff/admin can submit grades.', false);
+
+  const value = {
+    scholar_id: Number($('g_sch').value),
+    academic_year: $('g_ay').value.trim(),
+    semester: $('g_sem').value,
+    gwa: Number($('g_gwa').value),
+    units_enrolled: Number($('g_units').value),
+    failed_subjects: Number($('g_fail').value),
+    incomplete_subjects: Number($('g_inc').value),
+    submission_status: 'Pending'
+  };
+
+  if (!value.scholar_id) return note('Select a scholar.', false);
+  if (!value.academic_year) return note('Academic year is required.', false);
+  if (!Number.isFinite(value.gwa) || value.gwa < 1 || value.gwa > 5) {
+    return note('GWA must be between 1.00 and 5.00.', false);
+  }
+
+  if (!Number.isInteger(value.units_enrolled) || value.units_enrolled < 0) {
+    return note('Units must be a non-negative whole number.', false);
+  }
+
+  if (
+    !Number.isInteger(value.failed_subjects) ||
+    value.failed_subjects < 0 ||
+    !Number.isInteger(value.incomplete_subjects) ||
+    value.incomplete_subjects < 0
+  ) {
+    return note('Failed and incomplete subjects must be non-negative whole numbers.', false);
+  }
+
+  const { error } = await sb.from('grade_submissions').insert(value);
+
+  if (error) {
+    return note(
+      error.code === '23505'
+        ? 'A submission already exists for this scholar, academic year, and semester.'
+        : error.message,
+      false
+    );
+  }
+
+  await sb.from('scholars')
+    .update({ status: 'For Verification' })
+    .eq('id', value.scholar_id);
+
+  note('Grades submitted and marked Pending.');
+  event.target.reset();
+
+  await refresh();
+  renderAll();
+});
+
+function evaluate(grade, program) {
+  const issues = [];
+
+  if (grade.gwa > program.required_gwa) {
+    issues.push(`GWA ${grade.gwa} is worse than required ${program.required_gwa}`);
+  }
+
+  if (grade.units_enrolled < program.min_units) {
+    issues.push(`Units ${grade.units_enrolled} below minimum ${program.min_units}`);
+  }
+
+  if (
+    !program.allow_failing_grade &&
+    (grade.failed_subjects > 0 || grade.incomplete_subjects > 0)
+  ) {
+    issues.push('Failed/incomplete subjects are not allowed');
+  }
+
+  return {
+    result: issues.length ? 'With Deficiency' : 'Compliant',
+    notes: issues.join('; ')
+  };
+}
+
+async function verify(id) {
+  if (!isStaff()) return note('Only authorized staff/admin may verify.', false);
+
+  const grade = grades.find(g => String(g.id) === String(id));
+  if (!grade) return note('Submission not found.', false);
+
+  if (grade.submission_status !== 'Pending') {
+    return note('This submission has already been processed.', false);
+  }
+
+  const scholar = sch(grade.scholar_id);
+  const program = prog(scholar?.scholarship_id);
+
+  if (!scholar || !program) {
+    return note('Scholar or scholarship program not found.', false);
+  }
+
+  const evaluation = evaluate(grade, program);
+
+  const { error } = await sb.from('grade_submissions')
+    .update({
+      submission_status: 'Verified',
+      verified_by: me.id,
+      verified_at: new Date().toISOString(),
+      evaluation_result: evaluation.result,
+      deficiency_notes: evaluation.notes || null
+    })
+    .eq('id', id)
+    .eq('submission_status', 'Pending');
+
+  if (error) return note(error.message, false);
+
+  const updateResult = await sb.from('scholars')
+    .update({ status: evaluation.result })
+    .eq('id', scholar.id);
+
+  if (updateResult.error) {
+    note('Grade verified, but scholar status update failed: ' + updateResult.error.message, false);
+  } else {
+    note('Verified: ' + evaluation.result);
+  }
+
+  await refresh();
+  renderAll();
+}
+
+function renderGrades() {
+  $('gradeTable').innerHTML =
+    '<tr><th>Scholar</th><th>Academic Year</th><th>Semester</th><th>GWA</th><th>Units</th><th>Failed</th><th>Incomplete</th><th>Status</th><th>Action</th></tr>' +
+    grades.map(grade => `<tr>
+      <td>${esc(sch(grade.scholar_id)?.full_name || 'Unknown')}</td>
+      <td>${esc(grade.academic_year)}</td>
+      <td>${esc(grade.semester)}</td>
+      <td>${esc(grade.gwa)}</td>
+      <td>${esc(grade.units_enrolled)}</td>
+      <td>${esc(grade.failed_subjects)}</td>
+      <td>${esc(grade.incomplete_subjects)}</td>
+      <td>${tag(grade.submission_status)}</td>
+      <td>${grade.submission_status === 'Pending' && isStaff()
+        ? `<button class="sm" onclick="verify(${grade.id})">Verify</button>`
+        : '—'}</td>
+    </tr>`).join('');
+}
+
+function renderComp() {
+  $('compTable').innerHTML =
+    '<tr><th>Scholar</th><th>Scholarship</th><th>Academic Year / Semester</th><th>Result</th><th>Reason</th><th>Verified</th></tr>' +
+    grades.filter(g => g.submission_status === 'Verified').map(grade => {
+      const scholar = sch(grade.scholar_id);
+
+      return `<tr>
+        <td>${esc(scholar?.full_name || 'Unknown')}</td>
+        <td>${esc(prog(scholar?.scholarship_id)?.program_name || '—')}</td>
+        <td>${esc(grade.academic_year)} / ${esc(grade.semester)}</td>
+        <td>${tag(grade.evaluation_result)}</td>
+        <td>${esc(grade.deficiency_notes || 'All requirements met')}</td>
+        <td>${grade.verified_at ? new Date(grade.verified_at).toLocaleDateString() : '—'}</td>
+      </tr>`;
+    }).join('');
+}
+
+/* =====================================================
+   MODULE 6: OPTIONAL COMPLIANCE ITEMS
+   Requires a compliance_items table in Supabase.
+===================================================== */
+
+$('itemForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  if (!isStaff()) return note('Only staff/admin can add requirements.', false);
+
+  if (!complianceTableAvailable) {
+    return note(
+      'The compliance_items table is missing. Create that table in Supabase first.',
+      false
+    );
+  }
+
+  const value = {
+    scholar_id: Number($('c_sch').value),
+    requirement: $('c_req').value.trim(),
+    due_date: $('c_due').value || null,
+    created_by: me.id
+  };
+
+  if (!value.scholar_id) return note('Select a scholar.', false);
+  if (!value.requirement) return note('Enter the requirement.', false);
+
+  const { error } = await sb.from('compliance_items').insert(value);
+
+  if (error) return note(error.message, false);
+
+  note('Requirement added.');
+  $('c_req').value = '';
+  $('c_due').value = '';
+
+  await refresh();
+  renderAll();
+});
+
+async function toggleItem(id) {
+  if (!isStaff()) return note('Not authorized.', false);
+  if (!complianceTableAvailable) return;
+
+  const item = items.find(x => String(x.id) === String(id));
+  if (!item) return;
+
+  const isPending = item.status === 'Pending';
+
+  const { error } = await sb.from('compliance_items')
+    .update({
+      status: isPending ? 'Complied' : 'Pending',
+      complied_at: isPending ? new Date().toISOString() : null
+    })
+    .eq('id', id);
+
+  if (error) return note(error.message, false);
+
+  await refresh();
+  renderAll();
+}
+
+async function delItem(id) {
+  if (!isAdmin()) return note('Only admin can delete requirements.', false);
+  if (!complianceTableAvailable) return;
+
+  if (!confirm('Delete this requirement?')) return;
+
+  const { error } = await sb.from('compliance_items').delete().eq('id', id);
+
+  if (error) return note(error.message, false);
+
+  await refresh();
+  renderAll();
+}
+
+function renderItems() {
+  if (!complianceTableAvailable) {
+    $('itemTable').innerHTML =
+      '<tr><td>The optional compliance_items table has not been created in Supabase.</td></tr>';
+
+    $('sItems').innerHTML =
+      '<h3>My Compliance Requirements</h3><small>Compliance requirements are not configured yet.</small>';
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  $('itemTable').innerHTML =
+    '<tr><th>Scholar</th><th>Requirement</th><th>Due Date</th><th>Status</th><th>Action</th></tr>' +
+    [...items].sort((a, b) => (a.status === 'Complied') - (b.status === 'Complied'))
+      .map(item => `<tr>
+        <td>${esc(sch(item.scholar_id)?.full_name || 'Unknown')}</td>
+        <td>${esc(item.requirement)}</td>
+        <td>${item.due_date ? esc(item.due_date) : '—'}
+          ${item.status === 'Pending' && item.due_date && item.due_date < today
+            ? '<b style="color:#b3261e"> (overdue)</b>' : ''}
+        </td>
+        <td>${tag(item.status)}</td>
+        <td>
+          <button class="sm" onclick="toggleItem(${item.id})">${item.status === 'Pending' ? 'Mark Complied' : 'Reopen'}</button>
+          ${isAdmin() ? `<button class="sm" onclick="delItem(${item.id})">Delete</button>` : ''}
+        </td>
+      </tr>`).join('');
+}
+
+/* =====================================================
+   MODULE 7: SCHOLAR PORTAL
+===================================================== */
+
+async function loadPortal() {
+  /*
+    The provided scholars schema does not include a user_id column.
+    Therefore, this version does not guess which scholar belongs to
+    the signed-in user. It displays a clear message instead.
+    Add a user_id UUID foreign key to scholars to link accounts safely.
+  */
+
+  $('sInfo').innerHTML = `
+    <h3>Scholar Portal</h3>
+    <p>Signed in as ${esc(me?.full_name || '')}.</p>
+    <p>Your current role is ${tag(me?.role)}.</p>
+    <p><b>Account linking required:</b> the supplied scholars table does not contain a user_id column. Ask your administrator to link your login to your scholar record before displaying personal grades.</p>
+  `;
+
+  $('sAlert').innerHTML = '';
+  $('sItems').innerHTML = '<h3>My Compliance Requirements</h3><small>Account linking is required to load personal requirements.</small>';
+  $('pTable').innerHTML = '<tr><td>Account linking is required to display personal submissions.</td></tr>';
+}
+
+/* =====================================================
+   INITIALIZE APPLICATION
+===================================================== */
+
 start();
-</script></body></html>
+</script>
+</body>
+</html>
